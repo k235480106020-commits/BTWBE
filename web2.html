@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website 2 - Phan Văn Hải - K235480106020</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #134e5e, #71b280);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    }
+    .card {
+      background: #fff; width: 92%; max-width: 640px; padding: 32px;
+      border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3);
+    }
+    h1 { margin-top: 0; color: #134e5e; }
+    .info p { margin: 8px 0; }
+    .clock { font-size: 36px; font-weight: bold; color: #134e5e; margin: 16px 0 4px; }
+    .badge { display: inline-block; background: #134e5e; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 13px; }
+    .small { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">BÀI TẬP LỚN - WEBSITE SỐ 2</span>
+    <h1>Website thứ hai trên cùng một máy chủ</h1>
+    <div class="info">
+      <p><b>Họ và tên:</b> Phan Văn Hải</p>
+      <p><b>Mã sinh viên:</b> K235480106020</p>
+      <p><b>Lớp:</b> K59.KTP</p>
+      <p><b>Học phần:</b> Lập trình Web</p>
+      <p><b>Tên miền:</b> web2.hfanweb.id.vn</p>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="small" id="date"></div>
+    <p class="small" id="ua"></p>
+  </div>
+
+  <script>
+    function updateClock() {
+      var now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('vi-VN');
+      document.getElementById('date').textContent = now.toLocaleDateString('vi-VN', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    document.getElementById('ua').textContent = 'Trình duyệt: ' + navigator.userAgent;
+  </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài tập 2 - API Node-RED - Phan Văn Hải - K235480106020</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #eef2f7; color: #222; }
+    header { background: #1e3c72; color: #fff; padding: 20px; }
+    header h1 { margin: 0 0 8px; font-size: 22px; }
+    header p { margin: 2px 0; font-size: 14px; }
+    main { max-width: 900px; margin: 20px auto; padding: 0 16px; }
+    .panel { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    label { margin-right: 8px; font-weight: bold; }
+    input, select { padding: 8px; margin-right: 12px; border: 1px solid #bbb; border-radius: 6px; }
+    button { padding: 9px 18px; background: #2a5298; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #1e3c72; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #2a5298; color: #fff; }
+    td.num { text-align: right; }
+    .stats { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+    .stat { flex: 1; min-width: 150px; background: #eef2f7; border-radius: 8px; padding: 10px; }
+    .stat b { display: block; font-size: 18px; color: #1e3c72; }
+    #status { margin-top: 10px; font-weight: bold; }
+    .ok { color: #1a7f37; }
+    .err { color: #c62828; }
+    pre { background: #1e1e1e; color: #9cdcfe; padding: 12px; border-radius: 8px; overflow-x: auto; max-height: 300px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BÀI TẬP LỚN - BÀI TẬP 2: DỊCH VỤ API VỚI NODE-RED</h1>
+    <p>Họ và tên: <b>Phan Văn Hải</b> | MSSV: <b>K235480106020</b></p>
+    <p>Lớp: <b>K59.KTP</b> | Học phần: <b>Lập trình Web</b></p>
+    <p>Tên miền: bt2.hfanweb.id.vn</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <label for="min">Tiền tối thiểu (min):</label>
+      <input type="number" id="min" placeholder="vd: 500000" min="0">
+
+      <label for="sort">Sắp xếp:</label>
+      <select id="sort">
+        <option value="desc">Giảm dần</option>
+        <option value="asc">Tăng dần</option>
+      </select>
+
+      <button id="btnLoad">Gọi API /api/tacke</button>
+      <div id="status"></div>
+
+      <div class="stats">
+        <div class="stat">Số sinh viên<b id="soluong">-</b></div>
+        <div class="stat">Tổng tiền<b id="tong">-</b></div>
+        <div class="stat">Trung bình<b id="trungbinh">-</b></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>STT</th><th>Họ tên</th><th>Số tiền (VNĐ)</th></tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="3">Chưa có dữ liệu</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h3>JSON trả về từ API</h3>
+      <pre id="raw">{}</pre>
+    </section>
+  </main>
+
+  <script>
+    // Đường dẫn tương đối: cùng origin với trang web nên không bị CORS / Mixed Content
+    const API_URL = '/api/tacke';
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => Number(n).toLocaleString('vi-VN');
+
+    function setStatus(text, cls) {
+      const el = $('status');
+      el.textContent = text;
+      el.className = cls || '';
+    }
+
+    function renderTable(list) {
+      const tbody = $('tbody');
+      tbody.innerHTML = '';
+
+      if (!list.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 3;
+        td.textContent = 'Không có sinh viên nào thỏa điều kiện';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      list.forEach((sv, i) => {
+        const tr = document.createElement('tr');
+
+        const tdStt = document.createElement('td');
+        tdStt.textContent = i + 1;
+
+        const tdName = document.createElement('td');
+        tdName.textContent = sv.name;
+
+        const tdMoney = document.createElement('td');
+        tdMoney.className = 'num';
+        tdMoney.textContent = fmt(sv.money);
+
+        tr.append(tdStt, tdName, tdMoney);
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadData() {
+      const params = new URLSearchParams();
+      const min = $('min').value.trim();
+      if (min !== '') params.set('min', min);
+      params.set('sort', $('sort').value);
+
+      setStatus('Đang tải dữ liệu...', '');
+
+      try {
+        const res = await fetch(API_URL + '?' + params.toString(), {
+          headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+
+        $('raw').textContent = JSON.stringify(data, null, 2);
+
+        if (data.ok !== 1) {
+          setStatus('Lỗi từ API: ' + data.msg, 'err');
+          renderTable([]);
+          return;
+        }
+
+        setStatus('Kết quả: ' + data.msg + ' (HTTP ' + res.status + ')', 'ok');
+        $('soluong').textContent = data.soluong;
+        $('tong').textContent = fmt(data.tong);
+        $('trungbinh').textContent = fmt(data.trungbinh);
+        renderTable(data.dssv);
+      } catch (e) {
+        setStatus('Không gọi được API: ' + e.message, 'err');
+      }
+    }
+
+    $('btnLoad').addEventListener('click', loadData);
+    loadData(); // tự động tải khi mở trang
+  </script>
+</body>
+</html>
